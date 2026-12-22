@@ -2,7 +2,7 @@
 
 Веб-приложение и смарт-контракт для голосований в тестовой сети Ethereum Sepolia. Участники подключают MetaMask, создают голосования, голосуют своим весом и могут предложить передачу части голосов новому участнику.
 
-Контракт в Sepolia: [страница Etherscan](https://sepolia.etherscan.io/address/0xb1429338c26dae420d53e7da935915070127a064).
+Контракт в Sepolia: [страница Etherscan](https://sepolia.etherscan.io/address/0x0f6b52c1f49da365db39e4577490d32603d9b2b5).
 
 ## Что находится в проекте
 

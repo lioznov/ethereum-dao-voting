@@ -3,7 +3,7 @@ const sepoliaConfig = {
   chainId: 11155111,
   networkName: 'Sepolia',
   source: 'Публичный RPC',
-  contract: '0xb1429338c26dae420d53e7da935915070127a064',
+  contract: '0x0f6b52c1f49da365db39e4577490d32603d9b2b5',
 };
 
 // ABI опубликованного контракта, полученный при компиляции ClassroomDAO.sol.
