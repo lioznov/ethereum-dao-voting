@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Голосования DAO</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/web3@4.16.0/dist/web3.min.js" integrity="sha384-Ptk2PWqkZWMoP7ivsQOoijqfM5hQC4AgIEmQ+WUgk2OY5eNAmVLXunFrfpnZhmkb" crossorigin="anonymous"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar">
+      <strong class="brand">DAO <span>Голосования</span></strong>
+      <span id="network" class="network">Проверка сети</span>
+      <button id="wallet" type="button" class="wallet">Подключить MetaMask</button>
+      <form id="open" class="contract-form">
+        <label>Адрес контракта
+          <input id="address" placeholder="0x…" required spellcheck="false">
+        </label>
+        <button type="submit">Загрузить контракт</button>
+      </form>
+      <div class="actions">
+        <details id="add-proposal" hidden>
+          <summary>Создать голосование</summary>
+          <form id="propose">
+            <label>Название<input name="title" required maxlength="200"></label>
+            <label>Варианты ответа, по одному на строку<textarea name="options" required rows="3"></textarea></label>
+            <label>Дата закрытия<input type="datetime-local" name="deadline" required></label>
+            <button type="submit">Открыть голосование</button>
+          </form>
+        </details>
+        <details id="add-transfer" hidden>
+          <summary>Предложить передачу голосов</summary>
+          <form id="weights">
+            <label>Адрес нового участника<input name="newcomer" required spellcheck="false"></label>
+            <label>Количество голосов<input name="amount" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+            <label>Дата закрытия<input type="datetime-local" name="deadline" required></label>
+            <button type="submit">Предложить передачу</button>
+          </form>
+        </details>
+      </div>
+      <div id="feedback" role="status" aria-live="polite"></div>
+    </aside>
+    <main>
+      <header class="page-heading">
+        <h1>Голосования</h1>
+        <p>Предложения и результаты участников</p>
+        <p id="dao-state" class="metadata" role="status"></p>
+      </header>
+      <div id="proposals" aria-live="polite"></div>
+    </main>
+  </div>
+</body>
+</html>
