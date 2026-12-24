@@ -13,13 +13,16 @@ async function startServer() {
   const { createServer } = await import('node:http');
   const { readFile } = await import('node:fs/promises');
   const { join } = await import('node:path');
+  const { artifact } = await import('./scripts/compile.mjs');
+  const local = process.env.DAO_LOCAL === '1';
+  const settings = local ? { chainId: 1337, networkName: 'Geth', source: 'Локальная сеть', contract: '' } : sepoliaConfig;
   const port = Number(process.env.ETH_DAO_PORT || 18783);
   const localURL = 'http://127.0.0.1:' + port;
   const assets = new Map([
     ['/', ['index.html', 'text/html']],
-    ['/contract.json', ['test/ClassroomDAO.json', 'application/json']],
     ['/index.html', ['index.html', 'text/html']],
     ['/style.css', ['style.css', 'text/css']],
+    ['/web3.min.js', ['node_modules/web3/dist/web3.min.js', 'text/javascript']],
     ['/app.js', ['app.js', 'text/javascript']],
   ]);
   const readMethods = new Set([
@@ -52,7 +55,7 @@ async function startServer() {
         if (!readMethods.has(payload?.method)) {
           return reply(res, 403, 'text/plain', 'Read-only endpoint');
         }
-        const upstream = await fetch(rpcURL, {
+        const upstream = await fetch(local ? 'http://127.0.0.1:19457' : rpcURL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -61,12 +64,16 @@ async function startServer() {
         return reply(res, upstream.status, 'application/json', await upstream.text());
       }
       if (req.method === 'GET') {
-        if (path === '/config') return reply(res, 200, 'application/json', JSON.stringify(sepoliaConfig));
-        if (path === '/abi.json') return reply(res, 200, 'application/json', JSON.stringify({ abi }));
+        if (path === '/config') return reply(res, 200, 'application/json', JSON.stringify(settings));
+        if (path === '/contract.json') return reply(res, 200, 'application/json', JSON.stringify(artifact));
+        if (path === '/abi.json') return reply(res, 200, 'application/json', JSON.stringify({ abi: artifact.abi }));
         const asset = assets.get(path);
         if (asset) {
           const [name, contentType] = asset;
-          return reply(res, 200, contentType, await readFile(join(__dirname, name)));
+          const data = await readFile(join(__dirname, name));
+          if (name === 'index.html') return reply(res, 200, contentType,
+            data.toString().replace('https://cdn.jsdelivr.net/npm/web3@4.16.0/dist/web3.min.js', '/web3.min.js'));
+          return reply(res, 200, contentType, data);
         }
       }
       return reply(res, 404, 'text/plain', 'Not found');
@@ -121,8 +128,7 @@ if (typeof document === 'undefined') {
 
   async function connect() {
     if (!window.ethereum) {
-      const message = openedAsFile
-      throw new Error(message);
+      throw new Error('В этом браузере нет доступа к MetaMask. Откройте приложение в профиле с расширением и подключите кошелёк.');
     }
     const settings = await config;
     const wanted = '0x' + settings.chainId.toString(16);
@@ -282,6 +288,7 @@ if (typeof document === 'undefined') {
     }).encodeABI();
     const receipt = await walletSend({ data });
     const url = new URL(location.href);
+    url.searchParams.delete('create');
     url.searchParams.set('dao', receipt.contractAddress);
     location.assign(url);
   });
@@ -289,7 +296,7 @@ if (typeof document === 'undefined') {
     const address = normalizeAddress(byId('address').value);
     if (await rpc.eth.getCode(address) === '0x') throw new Error('По адресу нет контракта.');
     const candidate = new rpc.eth.Contract(daoABI, address);
-    grant = address.toLowerCase() === sepoliaConfig.contract.toLowerCase() ? 0n : await candidate.methods.joiningWeight().call();
+    grant = ['0xb1429338c26dae420d53e7da935915070127a064', sepoliaConfig.contract.toLowerCase()].includes(address.toLowerCase()) ? 0n : await candidate.methods.joiningWeight().call();
     dao = candidate;
     await refresh();
   });
@@ -312,7 +319,12 @@ if (typeof document === 'undefined') {
     byId('network').textContent = `${settings.networkName} · ${settings.source}`;
     daoABI = openedAsFile ? abi : (await (await fetch('/abi.json')).json()).abi;
     byId('new-dao').hidden = openedAsFile;
+    byId('new-dao').querySelector('summary').textContent = 'Создать DAO · ' + settings.networkName;
     const params = new URL(location.href).searchParams;
+    if (params.has('create')) {
+      byId('new-dao').open = true;
+      return;
+    }
     const address = params.get('dao') || settings.contract;
     if (address) {
       byId('address').value = address;

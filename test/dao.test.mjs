@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { readFileSync } from 'node:fs';
+import { artifact as compiledDAO } from '../scripts/compile.mjs';
 import { Web3 } from 'web3';
 
 const devRPC = process.env.DAO_TEST_RPC;
@@ -9,7 +9,7 @@ if (!devRPC) throw new Error('Запустите тесты через файл 
 
 function artifact(name) {
   if (name !== 'ClassroomDAO') throw new Error('Неизвестный контракт');
-  return JSON.parse(readFileSync(new URL('./ClassroomDAO.json', import.meta.url), 'utf8'));
+  return compiledDAO;
 }
 
 async function assertNetwork(client, expected) {
