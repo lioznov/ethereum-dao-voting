@@ -22,7 +22,9 @@ contract ClassroomDAO {
     }
 
     uint48 private revision = 1;
-    uint208 public immutable totalWeight;
+    uint208 public totalWeight;
+    uint208 public immutable joiningWeight;
+    mapping(uint256 => uint208) public snapshotTotal;
     uint256 public memberCount;
     uint256 public pendingTransfer;
     mapping(address => Checkpoints.Trace208) private weights;
@@ -32,6 +34,7 @@ contract ClassroomDAO {
     event Opened(uint256 indexed id, uint64 deadline, bool isTransfer);
     event Voted(uint256 indexed id, address indexed voter, uint256 option, uint208 weight);
     event Finalized(uint256 indexed id);
+    event MemberAdded(address indexed member, uint208 weight);
     event WeightTransferred(address indexed donor, address indexed newcomer, uint208 amount);
 
     constructor(address[] memory founders, uint208[] memory allocations) {
@@ -45,6 +48,10 @@ contract ClassroomDAO {
             weights[founder].push(revision, weight);
             sum += weight;
         }
+        for (uint256 i = 0; i < allocations.length; i++) {
+            require(allocations[i] <= sum / 2, "Founder exceeds 50%");
+        }
+        joiningWeight = sum < 10 ? sum : 10;
         totalWeight = sum;
         memberCount = founders.length;
     }
@@ -70,10 +77,19 @@ contract ClassroomDAO {
     }
 
     function proposeTransfer(address newcomer, uint208 amount, uint64 deadline) external returns (uint256 id) {
-        require(pendingTransfer == 0, "Transfer already open");
-        require(newcomer != address(0) && weights[newcomer].length() == 0, "New founder required");
         require(amount != 0 && amount <= weightOf(msg.sender), "Invalid weight");
-        id = open(unicode"Передача голосов", deadline);
+        return proposeMember(newcomer, amount, deadline);
+    }
+
+    function proposeAdmission(address newcomer, uint64 deadline) external returns (uint256) {
+        require(totalWeight <= type(uint208).max - joiningWeight, "Weight limit");
+        return proposeMember(newcomer, 0, deadline);
+    }
+
+    function proposeMember(address newcomer, uint208 amount, uint64 deadline) private returns (uint256 id) {
+        require(pendingTransfer == 0, "Membership vote already open");
+        require(newcomer != address(0) && weights[newcomer].length() == 0, "New founder required");
+        id = open(amount == 0 ? unicode"Приём участника" : unicode"Передача голосов", deadline);
         Proposal storage p = proposals[id];
         p.donor = msg.sender;
         p.newcomer = newcomer;
@@ -93,16 +109,21 @@ contract ClassroomDAO {
         Proposal storage p = proposals.push();
         p.title = title;
         p.deadline = deadline;
+        snapshotTotal[id] = totalWeight;
         p.snapshot = revision;
         p.eligible = memberCount;
     }
 
     // Вызывается транзакцией: контракт проверяет участника и добавляет его вес к варианту.
+    function votingWeight(uint256 id, address member) public view returns (uint208) {
+        return weights[member].upperLookupRecent(proposals[id].snapshot);
+    }
+
     function vote(uint256 id, uint256 option) external {
         Proposal storage p = proposals[id];
         require(!p.finalized && block.timestamp < p.deadline, "Voting closed");
         require(option < p.options.length && !voted[id][msg.sender], "Invalid or duplicate vote");
-        uint208 weight = weights[msg.sender].upperLookupRecent(p.snapshot);
+        uint208 weight = votingWeight(id, msg.sender);
         require(weight != 0, "Snapshot founder required");
         voted[id][msg.sender] = true;
         p.totals[option] += weight;
@@ -119,16 +140,22 @@ contract ClassroomDAO {
         p.finalized = true;
         if (p.donor != address(0)) {
             pendingTransfer = 0;
-            if (p.totals[0] > totalWeight / 2) {
-                uint208 remaining = weightOf(p.donor) - p.transferAmount;
+            if (p.totals[0] > snapshotTotal[id] / 2) {
                 revision++;
-                weights[p.donor].push(revision, remaining);
-                weights[p.newcomer].push(revision, p.transferAmount);
-                if (remaining > 0) {
-                    memberCount++;
+                uint208 amount = p.transferAmount;
+                if (amount == 0) {
+                    amount = joiningWeight;
+                    totalWeight += amount;
+                } else {
+                    uint208 remaining = weightOf(p.donor) - amount;
+                    weights[p.donor].push(revision, remaining);
+                    if (remaining == 0) memberCount--;
+                    emit WeightTransferred(p.donor, p.newcomer, amount);
                 }
+                weights[p.newcomer].push(revision, amount);
+                memberCount++;
                 p.transferred = true;
-                emit WeightTransferred(p.donor, p.newcomer, p.transferAmount);
+                emit MemberAdded(p.newcomer, amount);
             }
         }
         emit Finalized(id);
@@ -146,9 +173,14 @@ contract ClassroomDAO {
         Proposal storage p = proposals[id];
         ended = closed(p);
         if (!ended) return (false, 0);
+        if (p.newcomer != address(0)) {
+            return (true, p.totals[0] > snapshotTotal[id] / 2 ? 1 : 2);
+        }
+        uint208 participation;
         uint208 maximum = 0;
         for (uint256 i = 0; i < p.totals.length; i++) {
             uint208 weight = p.totals[i];
+            participation += weight;
             if (weight > maximum) {
                 maximum = weight;
                 winningOptions = uint256(1) << i;
@@ -156,5 +188,6 @@ contract ClassroomDAO {
                 winningOptions |= uint256(1) << i;
             }
         }
+        if (participation <= snapshotTotal[id] / 2) winningOptions = 0;
     }
 }

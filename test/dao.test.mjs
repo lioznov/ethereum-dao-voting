@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { readFileSync } from 'node:fs';
+import { artifact as compiledDAO } from '../scripts/compile.mjs';
 import { Web3 } from 'web3';
 
 const devRPC = process.env.DAO_TEST_RPC;
@@ -9,14 +9,26 @@ if (!devRPC) throw new Error('Запустите тесты через файл 
 
 function artifact(name) {
   if (name !== 'ClassroomDAO') throw new Error('Неизвестный контракт');
-  return JSON.parse(readFileSync(new URL('./ClassroomDAO.json', import.meta.url), 'utf8'));
+  return compiledDAO;
 }
 
 async function assertNetwork(client, expected) {
   if (await client.eth.getChainId() !== expected) throw new Error('Ожидалась локальная тестовая сеть Geth.');
 }
 
-const web3 = new Web3(devRPC);
+// Geth can briefly return -32000 while indexing a newly mined receipt.
+class LocalProvider extends Web3.providers.HttpProvider {
+  async request(payload, ...args) {
+    for (let attempt = 0; ; attempt++) {
+      const response = await super.request(payload, ...args);
+      if (payload.method !== 'eth_getTransactionReceipt' || attempt >= 25 ||
+          response.error?.message !== 'transaction indexing is in progress') return response;
+      await sleep(200);
+    }
+  }
+}
+
+const web3 = new Web3(new LocalProvider(devRPC));
 web3.eth.transactionReceiptPollingInterval = 180;
 let faucet;
 let first;
@@ -94,7 +106,7 @@ test('Передача голосов: 50% недостаточно, больш�
 });
 
 test('Завершение голосования по сроку', async () => {
-  const dao = await deploy('ClassroomDAO', [[first, second], [60, 40]]);
+  const dao = await deploy('ClassroomDAO', [[first, second], [50, 50]]);
   const end = await deadline(8);
   await action(dao.methods.propose('Срок голосования', ['За', 'Против'], end), first);
   await action(dao.methods.vote(0, 0), first);
@@ -104,8 +116,37 @@ test('Завершение голосования по сроку', async () => 
   await web3.eth.sendTransaction({ from: faucet, to: newcomer, value: 1n });
   const result = await dao.methods.result(0).call();
   assert.equal(result.ended, true);
-  assert.equal(result.winningOptions, 1n);
+  assert.equal(result.winningOptions, 0n);
   await assert.rejects(dao.methods.vote(0, 1).estimateGas({ from: second }));
   await action(dao.methods.finalize(0), outsider);
   assert.equal((await dao.methods.getProposal(0).call()).finalized, true);
+});
+
+test('Приём после деплоя, кворум и полная передача с сохранением прежнего веса', async () => {
+  await assert.rejects(deploy('ClassroomDAO', [[first, second], [51, 49]]));
+  const dao = await deploy('ClassroomDAO', [[first, second], [50, 50]]);
+  const m = dao.methods;
+  const end = await deadline();
+  await action(m.propose('До', ['A', 'B'], end), first);
+  await action(m.proposeAdmission(newcomer, end), first);
+  await assert.rejects(m.proposeTransfer(outsider, 1, end).estimateGas({ from: second }));
+  for (const who of [first, second]) await action(m.vote(1, 0), who);
+  assert.equal(await m.weightOf(newcomer).call(), 10n);
+  assert.equal(await m.weightOf(first).call(), 50n);
+  assert.equal(await m.snapshotTotal(0).call(), 100n);
+  assert.equal(await m.votingWeight(0, newcomer).call(), 0n);
+  await assert.rejects(m.vote(0, 0).estimateGas({ from: newcomer }));
+  await assert.rejects(m.proposeAdmission(newcomer, end).estimateGas({ from: first }));
+  await action(m.proposeAdmission(outsider, end), newcomer);
+  for (const who of [newcomer, first, second]) await action(m.vote(2, 0), who);
+  assert.equal(await m.weightOf(outsider).call(), 10n);
+  assert.equal(await m.totalWeight().call(), 120n);
+  await action(m.proposeTransfer(third, 50, end), first);
+  for (const who of [first, second, newcomer, outsider]) await action(m.vote(3, 0), who);
+  assert.equal(await m.memberCount().call(), 4n);
+  assert.equal(await m.weightOf(first).call(), 0n);
+  assert.equal(await m.weightOf(third).call(), 50n);
+  for (const who of [first, second]) await action(m.vote(0, 0), who);
+  assert.equal((await m.getProposal(0).call()).totals[0], 100n);
+  assert.equal((await m.result(0).call()).winningOptions, 1n);
 });
