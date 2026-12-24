@@ -21,6 +21,15 @@
         <button type="submit">Загрузить контракт</button>
       </form>
       <div class="actions">
+        <details id="new-dao" hidden>
+          <summary>Создать DAO в Sepolia</summary>
+          <form id="deploy">
+            <label>Адреса 2–3 учредителей через запятую<input name="founders" required spellcheck="false"></label>
+            <label>Веса в том же порядке<input name="allocations" required placeholder="50, 30, 20"></label>
+            <p>Не более 50% на адрес. Для двух участников веса должны совпадать. Создаётся отдельный контракт без переноса старых голосований.</p>
+            <button type="submit">Развернуть через MetaMask</button>
+          </form>
+        </details>
         <details id="add-proposal" hidden>
           <summary>Создать голосование</summary>
           <form id="propose">
@@ -28,6 +37,15 @@
             <label>Варианты ответа, по одному на строку<textarea name="options" required rows="3"></textarea></label>
             <label>Дата закрытия<input type="datetime-local" name="deadline" required></label>
             <button type="submit">Открыть голосование</button>
+          </form>
+        </details>
+        <details id="add-member" hidden>
+          <summary>Добавить участника</summary>
+          <form id="admission">
+            <label>Адрес нового участника<input name="newcomer" required spellcheck="false"></label>
+            <p id="grant"></p>
+            <label>Дата закрытия<input type="datetime-local" name="deadline" required></label>
+            <button type="submit">Предложить приём</button>
           </form>
         </details>
         <details id="add-transfer" hidden>

@@ -6,8 +6,8 @@ const sepoliaConfig = {
   contract: '0xb1429338c26dae420d53e7da935915070127a064',
 };
 
-// ABI опубликованного контракта, полученный при компиляции ClassroomDAO.sol.
-const abi = [{"inputs":[{"internalType":"address[]","name":"founders","type":"address[]"},{"internalType":"uint208[]","name":"allocations","type":"uint208[]"}],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[],"name":"CheckpointUnorderedInsertion","type":"error"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"}],"name":"Finalized","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"uint64","name":"deadline","type":"uint64"},{"indexed":false,"internalType":"bool","name":"isTransfer","type":"bool"}],"name":"Opened","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":true,"internalType":"address","name":"voter","type":"address"},{"indexed":false,"internalType":"uint256","name":"option","type":"uint256"},{"indexed":false,"internalType":"uint208","name":"weight","type":"uint208"}],"name":"Voted","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"donor","type":"address"},{"indexed":true,"internalType":"address","name":"newcomer","type":"address"},{"indexed":false,"internalType":"uint208","name":"amount","type":"uint208"}],"name":"WeightTransferred","type":"event"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"finalize","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"getProposal","outputs":[{"components":[{"internalType":"string","name":"title","type":"string"},{"internalType":"string[]","name":"options","type":"string[]"},{"internalType":"uint208[]","name":"totals","type":"uint208[]"},{"internalType":"uint48","name":"snapshot","type":"uint48"},{"internalType":"uint64","name":"deadline","type":"uint64"},{"internalType":"uint256","name":"eligible","type":"uint256"},{"internalType":"uint256","name":"ballots","type":"uint256"},{"internalType":"address","name":"donor","type":"address"},{"internalType":"address","name":"newcomer","type":"address"},{"internalType":"uint208","name":"transferAmount","type":"uint208"},{"internalType":"bool","name":"finalized","type":"bool"},{"internalType":"bool","name":"transferred","type":"bool"}],"internalType":"struct ClassroomDAO.Proposal","name":"","type":"tuple"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"memberCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"pendingTransfer","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"proposalCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"title","type":"string"},{"internalType":"string[]","name":"options","type":"string[]"},{"internalType":"uint64","name":"deadline","type":"uint64"}],"name":"propose","outputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"newcomer","type":"address"},{"internalType":"uint208","name":"amount","type":"uint208"},{"internalType":"uint64","name":"deadline","type":"uint64"}],"name":"proposeTransfer","outputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"result","outputs":[{"internalType":"bool","name":"ended","type":"bool"},{"internalType":"uint256","name":"winningOptions","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"totalWeight","outputs":[{"internalType":"uint208","name":"","type":"uint208"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"uint256","name":"option","type":"uint256"}],"name":"vote","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"","type":"uint256"},{"internalType":"address","name":"","type":"address"}],"name":"voted","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"member","type":"address"}],"name":"weightOf","outputs":[{"internalType":"uint208","name":"","type":"uint208"}],"stateMutability":"view","type":"function"}];
+// ABI контракта, полученный при компиляции ClassroomDAO.sol.
+const abi = [{"inputs":[{"internalType":"address[]","name":"founders","type":"address[]"},{"internalType":"uint208[]","name":"allocations","type":"uint208[]"}],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[],"name":"CheckpointUnorderedInsertion","type":"error"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"}],"name":"Finalized","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"member","type":"address"},{"indexed":false,"internalType":"uint208","name":"weight","type":"uint208"}],"name":"MemberAdded","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"uint64","name":"deadline","type":"uint64"},{"indexed":false,"internalType":"bool","name":"isTransfer","type":"bool"}],"name":"Opened","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":true,"internalType":"address","name":"voter","type":"address"},{"indexed":false,"internalType":"uint256","name":"option","type":"uint256"},{"indexed":false,"internalType":"uint208","name":"weight","type":"uint208"}],"name":"Voted","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"donor","type":"address"},{"indexed":true,"internalType":"address","name":"newcomer","type":"address"},{"indexed":false,"internalType":"uint208","name":"amount","type":"uint208"}],"name":"WeightTransferred","type":"event"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"finalize","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"getProposal","outputs":[{"components":[{"internalType":"string","name":"title","type":"string"},{"internalType":"string[]","name":"options","type":"string[]"},{"internalType":"uint208[]","name":"totals","type":"uint208[]"},{"internalType":"uint48","name":"snapshot","type":"uint48"},{"internalType":"uint64","name":"deadline","type":"uint64"},{"internalType":"uint256","name":"eligible","type":"uint256"},{"internalType":"uint256","name":"ballots","type":"uint256"},{"internalType":"address","name":"donor","type":"address"},{"internalType":"address","name":"newcomer","type":"address"},{"internalType":"uint208","name":"transferAmount","type":"uint208"},{"internalType":"bool","name":"finalized","type":"bool"},{"internalType":"bool","name":"transferred","type":"bool"}],"internalType":"struct ClassroomDAO.Proposal","name":"","type":"tuple"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"joiningWeight","outputs":[{"internalType":"uint208","name":"","type":"uint208"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"memberCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"pendingTransfer","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"proposalCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"title","type":"string"},{"internalType":"string[]","name":"options","type":"string[]"},{"internalType":"uint64","name":"deadline","type":"uint64"}],"name":"propose","outputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"newcomer","type":"address"},{"internalType":"uint64","name":"deadline","type":"uint64"}],"name":"proposeAdmission","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"newcomer","type":"address"},{"internalType":"uint208","name":"amount","type":"uint208"},{"internalType":"uint64","name":"deadline","type":"uint64"}],"name":"proposeTransfer","outputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"result","outputs":[{"internalType":"bool","name":"ended","type":"bool"},{"internalType":"uint256","name":"winningOptions","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"snapshotTotal","outputs":[{"internalType":"uint208","name":"","type":"uint208"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"totalWeight","outputs":[{"internalType":"uint208","name":"","type":"uint208"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"uint256","name":"option","type":"uint256"}],"name":"vote","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"","type":"uint256"},{"internalType":"address","name":"","type":"address"}],"name":"voted","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"address","name":"member","type":"address"}],"name":"votingWeight","outputs":[{"internalType":"uint208","name":"","type":"uint208"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"member","type":"address"}],"name":"weightOf","outputs":[{"internalType":"uint208","name":"","type":"uint208"}],"stateMutability":"view","type":"function"}];
 
 async function startServer() {
   const { createServer } = await import('node:http');
@@ -17,6 +17,7 @@ async function startServer() {
   const localURL = 'http://127.0.0.1:' + port;
   const assets = new Map([
     ['/', ['index.html', 'text/html']],
+    ['/contract.json', ['test/ClassroomDAO.json', 'application/json']],
     ['/index.html', ['index.html', 'text/html']],
     ['/style.css', ['style.css', 'text/css']],
     ['/app.js', ['app.js', 'text/javascript']],
@@ -89,6 +90,7 @@ if (typeof document === 'undefined') {
   let dao;
   let chainId;
   let daoABI;
+  let grant;
 
   async function awaitConfig() {
     const response = await fetch('/config');
@@ -199,14 +201,19 @@ if (typeof document === 'undefined') {
       (account ? ` Ваш текущий вес: ${weight}.` : '');
     byId('add-proposal').hidden = weight === 0n;
     byId('add-transfer').hidden = weight === 0n;
+    byId('add-member').hidden = !grant || !weight;
+    byId('grant').textContent = `После одобрения DAO выдаст ${grant} голосов без списания у участников. Требуется более 50% общего веса.`;
+    if (!grant) byId('dao-state').textContent += ' Архивная версия без автоматической выдачи голосов.';
     const proposals = byId('proposals');
     proposals.replaceChildren();
     if (!count) appendText(proposals, 'p', 'Голосований пока нет.');
     for (let id = count; id > 0n;) {
       id--;
-      const [proposal, result, alreadyVoted] = await Promise.all([
+      const [proposal, result, alreadyVoted, power, basis] = await Promise.all([
         dao.methods.getProposal(id).call(), dao.methods.result(id).call(),
-        account ? dao.methods.voted(id, account).call() : false
+        account ? dao.methods.voted(id, account).call() : false,
+        grant && account ? dao.methods.votingWeight(id, account).call() : weight,
+        grant ? dao.methods.snapshotTotal(id).call() : 0n
       ]);
       const card = document.createElement('article');
       const proposalId = id;
@@ -214,15 +221,22 @@ if (typeof document === 'undefined') {
       const date = new Date(Number(proposal.deadline) * 1000).toLocaleString('ru-RU');
       const status = result.ended ? 'Завершено' : 'Открыто до ' + date;
       appendText(card, 'p', `${status}. Проголосовали ${proposal.ballots} из ${proposal.eligible}.`);
+      const total = proposal.totals.reduce((sum, votes) => sum + votes, 0n);
+      const membership = BigInt(proposal.newcomer) !== 0n;
+      if (grant) {
+        appendText(card, 'p', `Вес поданных голосов: ${total} из ${basis}. ` +
+          (membership ? 'Для одобрения нужно более 50% общего веса за.' : 'Кворум — более 50% общего веса.'));
+        if (!membership && result.ended && !result.winningOptions) appendText(card, 'p', 'Нет кворума. Решение не принято.');
+        if (account && !result.ended) appendText(card, 'p', power ? `Ваш вес на старте: ${power}.` : 'На момент открытия у вас не было голосов.');
+      }
       const list = document.createElement('ul');
       proposal.options.forEach((text, option) => {
         const row = document.createElement('li');
         appendText(row, 'span', text);
-        const total = proposal.totals.reduce((sum, votes) => sum + votes, 0n);
         const share = total ? (proposal.totals[option] * 1000n / total) : 0n;
         appendText(row, 'strong', `${proposal.totals[option]} (${Number(share) / 10}%)`);
         if (result.ended && (result.winningOptions & (1n << BigInt(option)))) row.classList.add('winning');
-        if (!result.ended && !alreadyVoted && weight > 0n) {
+        if (!result.ended && !alreadyVoted && power > 0n) {
           row.append(operationButton('Голосовать', () => daoSend(dao.methods.vote(proposalId, option))));
         }
         list.append(row);
@@ -231,8 +245,12 @@ if (typeof document === 'undefined') {
       if (result.ended && !proposal.finalized && account) {
         card.append(operationButton('Зафиксировать итог', () => daoSend(dao.methods.finalize(proposalId))));
       }
-      if (proposal.transferAmount) appendText(card, 'p',
-        `Передача ${proposal.transferAmount} голосов. ${proposal.transferred ? 'Одобрена и выполнена.' : 'Требуется более 50% общего веса.'}`);
+      if (membership) {
+        const mode = proposal.transferAmount ? `Передача от ${proposal.donor}` : 'Выдача от DAO';
+        appendText(card, 'p', `${mode}: ${proposal.transferAmount || grant} голосов для ${proposal.newcomer}.`);
+        if (result.ended) appendText(card, 'p', proposal.transferred ? 'Участник принят.' :
+          proposal.finalized || (grant && proposal.totals[0] <= basis / 2n) ? 'Не одобрено.' : 'Требуется фиксация итога.');
+      }
       proposals.append(card);
     }
   }
@@ -246,15 +264,41 @@ if (typeof document === 'undefined') {
   }
 
   byId('wallet').addEventListener('click', event => guarded(event.currentTarget, connect));
+  submit('deploy', async form => {
+    const founders = form.get('founders').split(',').map(value => normalizeAddress(value.trim()));
+    const weights = form.get('allocations').split(',').map(value => value.trim());
+    if (![2, 3].includes(founders.length) || new Set(founders).size !== founders.length ||
+        founders.some(value => BigInt(value) === 0n) || weights.length !== founders.length ||
+        weights.some(value => !/^[1-9][0-9]*$/.test(value))) {
+      throw new Error('Укажите 2–3 разных ненулевых адреса и целые положительные веса.');
+    }
+    const sum = weights.reduce((total, value) => total + BigInt(value), 0n);
+    if (sum >= (1n << 208n) || weights.some(value => BigInt(value) * 2n > sum)) {
+      throw new Error('Проверьте сумму весов и ограничение 50% на адрес.');
+    }
+    const artifact = await (await fetch('/contract.json')).json();
+    const data = new rpc.eth.Contract(artifact.abi).deploy({
+      data: artifact.bytecode, arguments: [founders, weights]
+    }).encodeABI();
+    const receipt = await walletSend({ data });
+    const url = new URL(location.href);
+    url.searchParams.set('dao', receipt.contractAddress);
+    location.assign(url);
+  });
   submit('open', async () => {
     const address = normalizeAddress(byId('address').value);
     if (await rpc.eth.getCode(address) === '0x') throw new Error('По адресу нет контракта.');
-    dao = new rpc.eth.Contract(daoABI, address);
+    const candidate = new rpc.eth.Contract(daoABI, address);
+    grant = address.toLowerCase() === sepoliaConfig.contract.toLowerCase() ? 0n : await candidate.methods.joiningWeight().call();
+    dao = candidate;
     await refresh();
   });
   const endTime = form => Math.floor(new Date(form.get('deadline')).getTime() / 1000);
   submit('propose', form => daoSend(dao.methods.propose(
     form.get('title').trim(), form.get('options').split('\n').map(option => option.trim()).filter(Boolean), endTime(form)
+  )));
+  submit('admission', form => daoSend(dao.methods.proposeAdmission(
+    normalizeAddress(form.get('newcomer')), endTime(form)
   )));
   submit('weights', form => daoSend(dao.methods.proposeTransfer(
     normalizeAddress(form.get('newcomer')), form.get('amount'), endTime(form)
@@ -267,6 +311,7 @@ if (typeof document === 'undefined') {
     }
     byId('network').textContent = `${settings.networkName} · ${settings.source}`;
     daoABI = openedAsFile ? abi : (await (await fetch('/abi.json')).json()).abi;
+    byId('new-dao').hidden = openedAsFile;
     const params = new URL(location.href).searchParams;
     const address = params.get('dao') || settings.contract;
     if (address) {
