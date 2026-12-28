@@ -2,12 +2,14 @@
   "name": "ethereum-dao-voting",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
   "scripts": {
-    "start": "node app.js",
-    "compile": "node scripts/compile.mjs"
+    "compile": "node lab.mjs compile",
+    "start": "npm run compile && node serve.mjs",
+    "test": "npm run compile && node run-tests.mjs"
   },
   "dependencies": {
-    "@openzeppelin/contracts": "5.4.0",
     "solc": "0.8.30",
     "web3": "4.16.0"
   }
